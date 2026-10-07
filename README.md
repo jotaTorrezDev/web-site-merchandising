@@ -10,14 +10,13 @@ Este é um projeto de site de merchandising desenvolvido com Django. O site apre
 - Design responsivo usando Bootstrap
 
 ## Tecnologias Utilizadas
-- **Backend**: Django 2.2.5
+- **Backend**: Django 6.0
 - **Frontend**: HTML5, CSS3, JavaScript, Bootstrap 4
-- **Banco de Dados**: MySQL
+- **Banco de Dados**: PostgreSQL em produção (SQLite local)
 - **Outros**: jQuery, Owl Carousel, Wow.js
 
 ## Pré-requisitos
-- Python 3.7+
-- MySQL Server
+- Python 3.12+
 - Virtualenv (recomendado)
 
 ## Instalação e Configuração
@@ -35,9 +34,11 @@ Este é um projeto de site de merchandising desenvolvido com Django. O site apre
    pip install -r requirements.txt
    ```
 
-4. **Configure o banco de dados**:
-   - Crie um banco de dados MySQL chamado `breckconfig`.
-   - Atualize as configurações em `breckconf/settings.py` se necessário (usuário, senha, host).
+4. **Ative as configurações locais de desenvolvimento**:
+   - PowerShell: `$env:DEBUG = "True"`
+   - Bash: `export DEBUG=True`
+
+   Em desenvolvimento, sem `DATABASE_URL`, o projeto usa SQLite e uma chave local insegura.
 
 5. **Execute as migrações**:
    ```
@@ -46,7 +47,7 @@ Este é um projeto de site de merchandising desenvolvido com Django. O site apre
 
 6. **Colete arquivos estáticos**:
    ```
-   python manage.py collectstatic
+   python manage.py collectstatic --no-input
    ```
 
 7. **Execute o servidor**:
@@ -56,27 +57,18 @@ Este é um projeto de site de merchandising desenvolvido com Django. O site apre
 
    Acesse em: http://127.0.0.1:8000/
 
-## Deploy
+## Deploy no Render
 
-Para deploy em produção, considere usar plataformas como Heroku, Railway ou DigitalOcean. Recomendações:
+1. Crie um banco de dados PostgreSQL no Render, na mesma região do serviço web.
+2. Crie um Blueprint a partir deste repositório usando `render.yaml`. Quando solicitado, informe em `DATABASE_URL` a **Internal Database URL** do banco criado.
+3. O Blueprint instala as dependências, coleta os arquivos estáticos, executa as migrações e inicia Gunicorn. O Render gera `SECRET_KEY` e o serviço roda com `DEBUG` desativado.
+4. O domínio padrão do Render é reconhecido automaticamente. Para usar um domínio próprio, configure `ALLOWED_HOSTS` com os hosts separados por vírgula e `CSRF_TRUSTED_ORIGINS` com as origens completas, por exemplo `https://www.exemplo.com`.
 
-- Use variáveis de ambiente para configurações sensíveis (SECRET_KEY, banco de dados).
-- Adicione `gunicorn` e `whitenoise` ao `requirements.txt` para produção.
-- Configure `DEBUG = False` em produção.
-- Use um banco de dados PostgreSQL em produção (mais robusto que MySQL para Django).
-
-Exemplo de variáveis de ambiente em `settings.py`:
-```python
-import os
-SECRET_KEY = os.getenv('SECRET_KEY')
-DATABASES = {
-    'default': dj_database_url.config(default=os.getenv('DATABASE_URL'))
-}
-```
+Em produção, o aplicativo exige `SECRET_KEY` e `DATABASE_URL`; sem essas variáveis, ele não inicia com uma chave ou banco local de fallback. Arquivos enviados pelos usuários não são persistidos entre implantações no disco local do serviço Render; configure armazenamento de objetos antes de adicionar uploads.
 
 ## Avisos de Segurança
 - Não commite chaves secretas ou credenciais de banco no repositório.
-- Use `.env` para variáveis locais e ignore com `.gitignore`.
+- Nunca use a chave local de desenvolvimento em produção.
 - Mantenha dependências atualizadas.
 
 ## Estrutura do Projeto
